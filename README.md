@@ -1,7 +1,9 @@
-[Versión 0.7.1]: #
+[Versión 0.7.2]: #
 # downM4S - Descarga automática de vídeos m4s (audio+vídeo)
 
 Descargador de vídeos m4s. Detecta, a partir de la url base, todos los enlaces y se descargan por sepadado el audio y el vídeo, de ordenan y se unen en un solo .mp4. Se necesita adaptar el script a cada web.
+
+Inspirado en la idea del proyecto [M4S-Downloader](https://github.com/alexanderbazo/M4S-Downloader)
 
 ---
 ## Aviso legal (Disclaimer)
