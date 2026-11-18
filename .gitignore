@@ -1,0 +1,25 @@
+
+# Temporales ##########
+*.kate-swp
+#######################
+
+# Informaciónpersonal #
+*.jpg
+*.png
+*.mp4
+*.m4s
+infoPrivada.txt
+.downM4S
+.megaignore
+#######################
+
+# Comprimidos #########
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+#######################

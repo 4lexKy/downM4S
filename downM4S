@@ -1,0 +1,146 @@
+#!/bin/bash
+
+# Copyright 2026 Tu Nombre y colaboradores
+# SPDX-License-Identifier: GPL-2.0-only
+# Este programa es software libre: puedes redistribuirlo y/o modificarlo bajo los términos
+# de la Licencia Pública General GNU como publicada por la Free Software Foundation,
+# ya sea la versión 2 de la Licencia, o (a tu elección) cualquier versión posterior.
+
+# 24.09.2025
+# Script de descarga de vídeos .m4s con audio y vídeo por separado.
+# Inspirado en un script básico ya existente
+
+# Actualmente
+# Descarga automáticamente todas las partes de audio y video separado
+# Ordena y une todas las partes en un solo .mp4
+# Cambiar nombre si ya está repetido
+
+#Mejoras a futuro
+#   busqueda de segumentos en potencias de 2 y busqueda binaria
+#   Eliminar carpeta de cache al salir con crtl c
+
+
+
+# Número de opciones actuales
+nOpts=4
+
+# Perdimos el nombre del archivo donde guardaremos el archivo
+read -p "[1/$nOpts]Introduce el nombre del archivo [out.mp4]: " out
+out=${out:-out.mp4}
+
+# # Pedimos URL del vídeo a descargar
+read -p "[2/$nOpts]Introduce la url base del M4S [ej...]: " url
+url=${url:-"https://stream-96255-141-139.pkcdn.org/dash/dqobpgdpieikkfn2masp4jang6oecadu35byaeiu23zf4txieyrfgubxgi/"}
+
+# Pedimos primer segmento
+read -p "[3/$nOpts]Introduce ID del primer fragmento a descargar [1]: " first
+first=${first:-1}
+
+# Pedimos último segmento
+read -p "[4/$nOpts]Introduce ID del último fragmento a descargar [auto.]: " last
+last=${last:--1}
+
+
+# Creamos carpeta y entramos
+mkdir -p .downM4S
+cd .downM4S
+
+
+# MIO >
+#Modulo, si ya existe el fichero le añade un número (cortesía de la ia)
+if [ -f "../$out" ]; then #Si existe en fichero
+    base="${out%.mp4}"  # Quita la extensión
+    counter=1
+    while [ -f "../${base}-${counter}.mp4" ]; do
+        ((counter++))
+    done
+    out="${base}-${counter}.mp4"
+    echo "Nombre $base.mp4 usado, se renombrará >$out<"
+fi
+
+
+#En caso de no poner final, se busca automaticamente
+if (( last == -1 )); then
+    #Obtenemos cantidad de elementos
+    resultado=0
+    i=$first
+    ((i--))
+    while (( resultado == 0 ))
+    do
+        echo -en "Contando ${i} segmentos\r"
+        ((i++))
+        #Comprobamos que existe sin descargar
+        curl --silent --head --fail "${url}fragment-${i}-v1-x3.m4s" >/dev/null 2>&1
+        resultado=$(echo "$?") # si es 0 existe el fichero
+    done
+    echo #Necesario para que se quede enterminal la línea con el tamaño
+    #Ponemos valor a las variables para el for
+    ((i--)) #Restamos 1 del último fichero que no existía
+    last=$i
+    tamanyo=0
+    #Contamos el tamaño del archivo a descargar (primero cabeceras y luego fragmentos
+    size=$(curl --silent --head "${url}init-v1-x3.mp4" | grep -i "content-length:" | awk '{print $2}' | tr -d '\r')
+    ((tamanyo+=$size))
+    echo -ne "Tamanyo total: $(numfmt --to=iec --format="%.2f" $tamanyo) Bytes\r"
+    size=$(curl --silent --head "${url}init-a1-x3.mp4" | grep -i "content-length:" | awk '{print $2}' | tr -d '\r')
+    ((tamanyo+=$size))
+    echo -ne "Tamanyo total: $(numfmt --to=iec --format="%.2f" $tamanyo) Bytes\r"
+    for i in $(eval echo "{$first..$last}")
+    do
+        # Obtener solo el tamaño del archivo
+        size=$(curl --silent --head "${url}fragment-${i}-v1-x3.m4s" | grep -i "content-length:" | awk '{print $2}' | tr -d '\r')
+        ((tamanyo+=$size))
+        echo -ne "Tamanyo total: $(numfmt --to=iec --format="%.2f" $tamanyo) Bytes ($i/$last)\r"
+        size=$(curl --silent --head "${url}fragment-${i}-a1-x3.m4s" | grep -i "content-length:" | awk '{print $2}' | tr -d '\r')
+        ((tamanyo+=$size))
+        echo -ne "Tamanyo total: $(numfmt --to=iec --format="%.2f" $tamanyo) Bytes ($i/$last)\r"
+
+    done
+    echo #Necesario para que se quede enterminal la línea con el tamaño
+fi
+# <
+
+# Download dash file
+echo "Downloading dash file ..."
+# curl --silent --output init.mp3 "${url}.dash"
+curl --silent --output initV.mp3 "${url}init-v1-x3.mp4"
+curl --silent --output initA.mp3 "${url}init-a1-x3.mp4"
+
+# Download segments
+for i in $(eval echo "{$first..$last}")
+do
+    echo -ne "Downloading segments ... (${i}/${last} done)\r"
+    # curl --silent --output "${i}.m4s" "${url}-${i}.m4s" #linea original
+    curl --silent --output "${i}v.m4s" "${url}fragment-${i}-v1-x3.m4s"
+    curl --silent --output "${i}a.m4s" "${url}fragment-${i}-a1-x3.m4s"
+done
+
+
+# Concat segments
+
+echo "Building output file from segments ..."
+# cat init.mp3 $(ls -vx *.m4s) > "../${out}"
+    #Modificación ayudada por la ia
+    # cat initV.mp3 $(ls -vx *v.m4s) > "../V${out}"
+    # cat initA.mp3 $(ls -vx *a.m4s) > "../A${out}"
+    # Concatena init + segmentos para cada stream
+    # sort -V ordena de forma humana 1 < 10 < 100
+    cat initV.mp3 $(ls *v.m4s | sort -V) > video_combined.m4s
+    cat initA.mp3 $(ls *a.m4s | sort -V) > audio_combined.m4s
+
+    sleep 2
+
+    # Luego remuxea
+    echo "Haciendo remux con Ffmpeg..."
+    ffmpeg -i video_combined.m4s -i audio_combined.m4s -c copy "../${out}" 2>/dev/null #>/dev/null
+
+
+# Limpieza final
+echo "Limpiando temporales..."
+cd ..
+rm -rf .downM4S/
+
+echo -n "Fichero generado:    "
+ls -lah ./$out
+
+echo "Descarga Finalizada."
