@@ -1,7 +1,7 @@
 [Versión 0.7.2]: #
 # downM4S - Descarga automática de vídeos m4s (audio+vídeo)
 
-Descargador de vídeos m4s. Detecta, a partir de la url base, todos los enlaces y se descargan por sepadado el audio y el vídeo, de ordenan y se unen en un solo .mp4. Se necesita adaptar el script a cada web.
+Descargador de vídeos m4s. Detecta, a partir de la url base, todos los enlaces y se descargan por separado el audio y el vídeo, de ordenan y se unen en un solo .mp4. Se necesita adaptar el script a cada web.
 
 Inspirado en la idea del proyecto [M4S-Downloader](https://github.com/alexanderbazo/M4S-Downloader)
 
@@ -57,16 +57,16 @@ Probado en:
 ## Uso
 1. Descargar script
 2. Satisfacer dependencias
-3. Obtener URL base de .m4s (seguir los pasos a continuación
+3. Obtener URL base de .m4s (seguir los pasos a continuación)
     1. Entrar a web con el contenido a descargar
-    2. Abrir Herramientas para desarrollaodres (inspeccionar elemento)
+    2. Abrir Herramientas para desarrolladores (inspeccionar elemento)
     3. Seleccionar la pestaña de red
     4. Empezar ahora la reproducción (si ya se había empezado recargar página)
     5. Buscar la url + cabecera del archivo (típicamente ...url.../init-v1-a.mp4). Siendo ...url... la URLbase que necesitaremos, el resto "init-v1-a.mp4" será la cabecera
     6. Buscar el nombre de las partes (típicamente ...url.../segmento-v1-a.m4s)
-3. Adaptar el script para que la cabecera (init-v1-a.mp4) y las partes (segmento-v1-a.m4s) tengan el mismo nombre exacto enla web y en el script
+3. Adaptar el script para que la cabecera (init-v1-a.mp4) y las partes (segmento-v1-a.m4s) tengan el mismo nombre exacto en la web y en el script
 4. Ejecutar sin argumentos y seguir instrucciones
-    1. Se pedirá el nombre del video final. Intro para dejar el predeterminado.
+    1. Se pedirá el nombre del vídeo final. Intro para dejar el predeterminado.
     2. Se pedirá la URLbase, es decir, sin el nombre de la cabecera ni de los segmentos.
     3. Se pedirá por qué segmento empezar. Intro si no sabes.
     4. Se pedirá el último segmento a descargar. Intro si no sabes (los buscará automáticamente)
