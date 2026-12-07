@@ -6,7 +6,7 @@ Descargador de vídeos m4s. Detecta, a partir de la url base, todos los enlaces 
 Inspirado en la idea del proyecto [M4S-Downloader](https://github.com/alexanderbazo/M4S-Downloader)
 
 ---
-## Aviso legal (Disclaimer)
+## Aviso legal (Disclaimer / Descargo de responsabilidad)
 
 Este proyecto se proporciona únicamente con fines educativos y técnicos.
 
