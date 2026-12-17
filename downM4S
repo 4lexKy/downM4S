@@ -30,7 +30,7 @@ out=${out:-out.mp4}
 
 # # Pedimos URL del vídeo a descargar
 read -p "[2/$nOpts]Introduce la url base del M4S [ej...]: " url
-url=${url:-"https://stream-96255-141-139.pkcdn.org/dash/dqobpgdpieikkfn2masp4jang6oecadu35byaeiu23zf4txieyrfgubxgi/"}
+url=${url:-"https://ejemplo.com"}
 
 # Pedimos primer segmento
 read -p "[3/$nOpts]Introduce ID del primer fragmento a descargar [1]: " first
